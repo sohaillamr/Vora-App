@@ -15,6 +15,6 @@ FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 
-# Expose port and run
-EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Expose port and run for Hugging Face Spaces
+EXPOSE 7860
+ENTRYPOINT ["java", "-Dserver.port=7860", "-jar", "app.jar"]
