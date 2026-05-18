@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 public class Edge {
     
     @Id
-    private String id; // React Flow expects string IDs, e.g. "e1-2"
+    private String id;
     
     private String source;
     private String target;

@@ -7,7 +7,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/capture")
+@CrossOrigin(origins="*")
+@RequestMapping("/api/v1/capture")
 public class CaptureController {
 
     private final CaptureService captureService;
@@ -16,8 +17,8 @@ public class CaptureController {
         this.captureService = captureService;
     }
 
-    @PostMapping("/audio")
-    public ResponseEntity<String> captureAudio(@RequestParam("file") MultipartFile file) {
+    @PostMapping("/voice")
+    public ResponseEntity<String> captureAudio(@RequestParam("audio") MultipartFile file, @RequestParam(value="userId", required=false) String userId) {
         captureService.processAudio(file);
         return ResponseEntity.ok("Audio processed successfully");
     }
