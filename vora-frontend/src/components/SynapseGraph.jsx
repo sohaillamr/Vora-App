@@ -9,6 +9,7 @@ const CustomNode = ({ data }) => {
   const fullText = data.rawText || data.summary || "";
   const previewText = data.summary || (fullText.length > 42 ? `${fullText.substring(0, 42)}...` : fullText);
   const isDeletable = Boolean(data.onDelete);
+  const capturedAt = formatCaptureTime(data.createdAt);
 
   const getCategoryColor = (category) => {
     switch (category?.toLowerCase()) {
@@ -32,6 +33,11 @@ const CustomNode = ({ data }) => {
       <div className="font-medium text-[13px] leading-relaxed text-gray-200" dir="auto">
         {previewText}
       </div>
+      {capturedAt && (
+        <div className="mt-3 font-mono text-[9px] uppercase tracking-[0.16em] text-white/35">
+          {capturedAt}
+        </div>
+      )}
       {isDeletable && (
         <button
           type="button"
@@ -54,6 +60,11 @@ const CustomNode = ({ data }) => {
         >
           <div className="mb-2 font-mono text-[9px] uppercase tracking-[0.2em] text-white/40">Full Description</div>
           {fullText}
+          {capturedAt && (
+            <div className="mt-3 border-t border-white/10 pt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">
+              Captured {capturedAt}
+            </div>
+          )}
         </div>
       )}
       <Handle type="source" position={Position.Bottom} className="!bg-indigo-500 !w-2 !h-2 border-0 opacity-0 relative -bottom-1" />
@@ -62,6 +73,24 @@ const CustomNode = ({ data }) => {
 };
 
 const nodeTypes = { custom: CustomNode };
+
+const formatCaptureTime = (value) => {
+  if (!value) {
+    return "";
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  }).format(date);
+};
 
 const SynapseGraph = ({ refreshKey, onGraphUpdate }) => {
   const [nodes, setNodes] = useState([]);

@@ -55,6 +55,7 @@ public class GraphController {
                 "noteNode",
                 valueOrEmpty(note.getDescription()),
                 note.getCategory(),
+                note.getCreatedAt(),
                 noteX % 800,
                 (noteX / 800) * 100 + 50
             );
@@ -73,6 +74,7 @@ public class GraphController {
                 "taskNode",
                 valueOrEmpty(task.getDescription()),
                 completed ? "Done" : "Task",
+                task.getCreatedAt(),
                 taskX,
                 taskY
             );

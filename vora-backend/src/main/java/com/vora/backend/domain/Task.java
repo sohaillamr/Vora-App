@@ -5,6 +5,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Column;
+import jakarta.persistence.PrePersist;
+import java.time.Instant;
 
 @Entity
 public class Task {
@@ -15,6 +17,7 @@ public class Task {
     @Column(length = 2000)
     private String description;
     private boolean completed;
+    private Instant createdAt;
 
     public Task() {}
 
@@ -45,5 +48,20 @@ public class Task {
 
     public void setCompleted(boolean completed) {
         this.completed = completed;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    @PrePersist
+    public void beforeCreate() {
+        if (createdAt == null) {
+            createdAt = Instant.now();
+        }
     }
 }

@@ -81,6 +81,8 @@ public class ExtractionStrategy implements ProcessingStrategy<String, Map<String
             Do not summarize aggressively.
             Do not translate Arabic to English or English to Arabic.
             Keep Egyptian Arabic dialect words exactly as spoken.
+            Preserve time words and scheduling phrases in both tasks and notes, including بكرة, النهاردة, الساعة, بعدين, دلوقتي, tomorrow, today, and exact times.
+            Notes should keep the same temporal context as the task instead of removing it.
             A task should be the shortest exact span that still keeps the full meaning, usually 5 to 25 words.
             If the user says one task in a long sentence, extract that task in the user's own words instead of inventing a polished version.
             Do not create duplicate tasks or duplicate notes.

@@ -5,6 +5,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Column;
+import jakarta.persistence.PrePersist;
+import java.time.Instant;
 
 @Entity
 public class Note {
@@ -16,6 +18,7 @@ public class Note {
     private String description;
     
     private String category;
+    private Instant createdAt;
 
     public Note() {}
 
@@ -46,5 +49,20 @@ public class Note {
 
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    @PrePersist
+    public void beforeCreate() {
+        if (createdAt == null) {
+            createdAt = Instant.now();
+        }
     }
 }

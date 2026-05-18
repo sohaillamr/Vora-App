@@ -20,6 +20,13 @@ import java.util.stream.Collectors;
 @Service
 public class CaptureService {
     private static final Logger log = LoggerFactory.getLogger(CaptureService.class);
+    private static final List<String> TEMPORAL_TERMS = List.of(
+        "today", "tomorrow", "tonight", "morning", "afternoon", "evening", "am", "pm",
+        "\u0628\u0643\u0631\u0627", "\u0628\u0627\u0643\u0631", "\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629",
+        "\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0647", "\u0627\u0644\u064a\u0648\u0645", "\u0627\u0644\u0644\u064a\u0644\u0629",
+        "\u0627\u0644\u0644\u064a\u0644\u0647", "\u062f\u0644\u0648\u0642\u062a\u064a", "\u0627\u0644\u0633\u0627\u0639\u0629",
+        "\u0635\u0628\u062d", "\u0628\u0627\u0644\u0644\u064a\u0644", "\u0628\u0639\u062f\u064a\u0646", "\u0627\u0644\u0627\u0633\u0628\u0648\u0639"
+    );
 
     private final TranscriptionStrategy transcriptionStrategy;
     private final ExtractionStrategy extractionStrategy;
@@ -60,28 +67,17 @@ public class CaptureService {
             .map(task -> normalizeForMatch(task.getDescription()))
             .collect(Collectors.toSet());
 
-        if (extracted.containsKey("notes")) {
-            extracted.get("notes").forEach(n -> {
-                String cat = "Uncategorized";
-                String desc = n;
-                if (n.startsWith("[")) {
-                    int end = n.indexOf("]");
-                    if (end > 0) {
-                        cat = n.substring(1, end);
-                        desc = n.substring(end + 1).trim();
-                    }
-                }
-                String cleanDescription = TextSanitizer.clean(desc);
-                String key = normalizeForMatch(cleanDescription);
-                if (TextSanitizer.isUsable(cleanDescription) && savedNoteKeys.add(key)) {
-                    noteRepository.save(new Note(cleanDescription, cat));
-                }
-            });
+        if (TextSanitizer.isUsable(cleanText)) {
+            String category = firstExtractedCategory(extracted);
+            String key = normalizeForMatch(cleanText);
+            if (savedNoteKeys.add(key)) {
+                noteRepository.save(new Note(cleanText, category));
+            }
         }
 
         if (extracted.containsKey("tasks")) {
             extracted.get("tasks").forEach(t -> {
-                String cleanTask = TextSanitizer.clean(t);
+                String cleanTask = preserveTemporalContext(TextSanitizer.clean(t), cleanText);
                 String key = normalizeForMatch(cleanTask);
                 if (TextSanitizer.isUsable(cleanTask) && savedTaskKeys.add(key)) {
                     taskRepository.save(new Task(cleanTask));
@@ -99,5 +95,42 @@ public class CaptureService {
             .replace('\u0649', '\u064a')
             .replace('\u0629', '\u0647')
             .replaceAll("[\\p{M}\\p{P}\\p{S}\\s]+", "");
+    }
+
+    private String firstExtractedCategory(Map<String, List<String>> extracted) {
+        return extracted.getOrDefault("notes", List.of()).stream()
+            .filter(note -> note != null && note.startsWith("["))
+            .map(note -> {
+                int end = note.indexOf("]");
+                return end > 0 ? note.substring(1, end).trim() : "";
+            })
+            .filter(category -> !category.isBlank())
+            .findFirst()
+            .orElse("Uncategorized");
+    }
+
+    private String preserveTemporalContext(String task, String source) {
+        if (task.isBlank() || source.isBlank()) {
+            return task;
+        }
+
+        String lowerSource = source.toLowerCase(Locale.ROOT);
+        String lowerTask = task.toLowerCase(Locale.ROOT);
+        int taskStart = lowerSource.indexOf(lowerTask);
+        if (taskStart <= 0 || !containsTemporalTerm(source)) {
+            return task;
+        }
+
+        String prefix = source.substring(0, taskStart).trim();
+        if (prefix.isBlank() || prefix.length() > 60 || !containsTemporalTerm(prefix)) {
+            return task;
+        }
+
+        return (prefix + " " + task).trim();
+    }
+
+    private boolean containsTemporalTerm(String text) {
+        String lower = text.toLowerCase(Locale.ROOT);
+        return TEMPORAL_TERMS.stream().anyMatch(lower::contains) || lower.matches(".*\\b\\d{1,2}:\\d{2}\\b.*");
     }
 }
